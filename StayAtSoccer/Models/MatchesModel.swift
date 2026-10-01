@@ -27,3 +27,8 @@ struct MatchesModel: Codable {
     let competitionLogo: String
     let url: String
 }
+
+// id field for MatchDetailView
+extension MatchesModel {
+    var id: String { url.split(separator: "/").suffix(2).first.map(String.init) ?? ""}
+}

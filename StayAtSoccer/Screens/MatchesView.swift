@@ -6,7 +6,7 @@
 //
 import SwiftUI
 
-struct Matches: View {
+struct MatchesView: View {
     
     @State
     private var matches: [MatchesModel]?
@@ -19,32 +19,40 @@ struct Matches: View {
     }
 
     var body: some View {
-        
-        VStack {
-            Text("StayAtSoccer")
-                .font(.title)
-                .bold()
-            
-            Spacer()
-            
-            List {
-                ForEach(groups, id: \.league) { group in
-                    Section(group.league) {
-                        ForEach(group.matches, id: \.url) { match in
-                            MatchRow(match: match)
+        NavigationStack {
+            VStack {
+                Text("StayAtSoccer")
+                    .font(.title)
+                    .bold()
+                
+                Spacer()
+                
+                List {
+                    ForEach(groups, id: \.league) { group in
+                        Section(group.league) {
+                            ForEach(group.matches, id: \.url) { match in
+                                NavigationLink {
+                                    MatchDetailView(id: match.id)
+                                } label: {
+                                    MatchRow(match: match)
+                                }
+                            }
                         }
                     }
                 }
+                .onAppear { loadMatches() }
             }
-            .onAppear { loadMatches() }
-        }
-        .safeAreaInset(edge: .bottom) {
-            Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(.bar)
+            .safeAreaInset(edge: .bottom) {
+                Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(.bar)
+            }
+            .navigationTitle("StayAtSoccer")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
     
@@ -64,8 +72,9 @@ struct MatchRow: View {
     let match: MatchesModel
 
     var body: some View {
+        
         HStack {
-            TeamView(name: match.home, logo: match.homeLogo)
+            TeamWithIcon(name: match.home, logo: match.homeLogo)
 
             VStack {
                 if match.status == "upcoming" {
@@ -81,13 +90,13 @@ struct MatchRow: View {
             }
             .frame(maxWidth: .infinity)
 
-            TeamView(name: match.away, logo: match.awayLogo)
+            TeamWithIcon(name: match.away, logo: match.awayLogo)
         }
     
     }
 }
 
-struct TeamView: View {
+struct TeamWithIcon: View {
     let name: String
     let logo: String
 
@@ -107,4 +116,3 @@ struct TeamView: View {
         .frame(width: 90)
     }
 }
-
