@@ -8,12 +8,14 @@ import SwiftUI
 
 struct MatchDetailView: View {
     let id: String
-    
+
     @State
     private var detail: MatchDetailModel?
     
+    @State
+    private var alert: AlertInfo?
+
     var body: some View {
-        
         Group {
             if let match = detail?.match {
                 ScrollView {
@@ -21,14 +23,22 @@ struct MatchDetailView: View {
                         Text(match.competition)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text(match.time.formatted(date: .abbreviated, time: .shortened))
-                            .font(.caption)
-                        
+                        Text(
+                            match.time.formatted(
+                                date: .abbreviated,
+                                time: .shortened
+                            )
+                        )
+                        .font(.caption)
+
                         HStack {
                             NavigationLink {
                                 TeamView(id: match.home.id)
                             } label: {
-                                TeamWithIcon(name: match.home, logo: match.homeLogo)
+                                TeamWithIcon(
+                                    name: match.home,
+                                    logo: match.homeLogo
+                                )
                             }
                             .buttonStyle(.plain)
                             
@@ -45,18 +55,18 @@ struct MatchDetailView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity)
-                            
+
                             NavigationLink {
                                 TeamView(id: match.away.id)
                             } label: {
-                                TeamWithIcon(name: match.away, logo: match.awayLogo)
+                                TeamWithIcon(name: match.away,logo: match.awayLogo)
                             }
                             .buttonStyle(.plain)
                         }
-                        
+
                         Divider()
-                        
-                        ForEach(Array(match.incidents.enumerated()), id: \.offset) { _, incident in
+
+                        ForEach(Array(match.incidents.enumerated()),id: \.offset) { _, incident in
                             IncidentRow(incident: incident)
                         }
                     }
@@ -66,7 +76,11 @@ struct MatchDetailView: View {
                 ProgressView()
             }
         }
-        .onAppear{ loadDetail() }
+        .onAppear {
+            if detail == nil {
+                loadDetail()
+            }
+        }
         .safeAreaInset(edge: .bottom) {
             Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
                 .font(.caption)
@@ -77,13 +91,13 @@ struct MatchDetailView: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-                
+        .infoAlert($alert)
     }
     
     func loadDetail() {
         APIClient.shared.getMatchById(id: id) { data, error in
             if let error {
-                print(error)
+                alert = AlertInfo(message: error.message)
             } else if let data {
                 self.detail = data
             }

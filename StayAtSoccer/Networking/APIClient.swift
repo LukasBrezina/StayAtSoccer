@@ -4,165 +4,100 @@
 //
 //  Created by Lukas Brezina on 29.09.26.
 //
-
 import Foundation
 
 class APIClient {
     
-    static let shared = APIClient();
+    static let shared = APIClient()
     
-    let decoder = JSONDecoder()
+    private let decoder: JSONDecoder = {
+        let d = JSONDecoder()
+        d.keyDecodingStrategy = .convertFromSnakeCase
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }()
     
-    private let matchesUrl: String = "https://sportscore.com/api/widget/matches/?sport=football&limit=50"
-    private let matchesDetailUrl: String = "https://sportscore.com/api/widget/match?slug="
-    private let teamUrl: String = "https://sportscore.com/api/widget/team/?sport=football&slug="
-    
-    // TODO: implement table screen
-    private let tableUrl: String = "https://sportscore.com/api/widget/standings/?sport=football&slug=bundesliga"
+    private let matchesUrl = "https://sportscore.com/api/widget/matches/?sport=football&limit=50"
+    private let matchesDetailUrl = "https://sportscore.com/api/widget/match?slug="
+    private let teamUrl = "https://sportscore.com/api/widget/team/?sport=football&slug="
+    private let tableUrl = "https://sportscore.com/api/widget/standings/?sport=football&slug="
+
+    enum Standings: String, CaseIterable {
+        case at  = "austrian-bundesliga"
+        case de  = "bundesliga"
+        case cl  = "uefa-champions-league"
+        case el  = "uefa-europa-league"
+        case ecl = "uefa-europa-conference-league"
+        case fr  = "french-ligue-1"
+
+        var title: String {
+            switch self {
+            case .at:  "Österreich Bundesliga"
+            case .de:  "Bundesliga"
+            case .cl:  "Champions League"
+            case .el:  "Europa League"
+            case .ecl: "Conference League"
+            case .fr:  "Ligue 1"
+            }
+        }
+    }
     
     private let session = URLSession(configuration: .default)
     
-    // TODO: extract REST call and error handling to separate function (duplicated code)
     // TODO: slug is not perfect id
-    
-    func getMatches(completionHandler: @escaping (MatchesResponse?, String?) -> Void) {
-        
-        // TODO: make global
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .iso8601
-        
-        guard let url = URL(string: matchesUrl) else {
-            return
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        
-        // TODO: implement error handling with alerts, as in exercises and return via completionHandler
-        let dataTask = session.dataTask(with: request) { data, response, error in
-            
-            var matches: MatchesResponse?
-            var errorMessage: String?
-            
-            if let error {
-                errorMessage = error.localizedDescription
-            } else if let data, let http = response as? HTTPURLResponse{
-                if (200...299).contains(http.statusCode) {
-                    do {
-                        matches = try self.decoder.decode(MatchesResponse.self, from: data)
-                    } catch {
-                        errorMessage = "Decode Error"
-                    }
-                } else {
-                    do {
-                        errorMessage = "Error"
-                    } catch {
-                        errorMessage = "Unknown Error"
-                    }
-                }
-            } else {
-                errorMessage = "Everything wrong"
-            }
-            
-            DispatchQueue.main.async {
-                completionHandler(matches, errorMessage)
-            }
-        }
-        
-        dataTask.resume()
-        
-    }
-    
-    func getMatchById(id: String, completionHandler: @escaping (MatchDetailModel?, String?) -> Void) {
-        
-        // TODO: make global
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .iso8601
-        
-        guard let url = URL(string: matchesDetailUrl + id) else {
-            return
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
 
-        // TODO: implement error handling with alerts, as in exercises and return via completionHandler
-        let dataTask = session.dataTask(with: request) { data, response, error in
-            
-            var matchDetail: MatchDetailModel?
-            var errorMessage: String?
-            
-            if let error {
-                errorMessage = error.localizedDescription
-            } else if let data, let http = response as? HTTPURLResponse{
-                if (200...299).contains(http.statusCode) {
-                    do {
-                        matchDetail = try self.decoder.decode(MatchDetailModel.self, from: data)
-                    } catch {
-                        errorMessage = "Decode Error"
-                    }
-                } else {
-                    do {
-                        errorMessage = "Error"
-                    } catch {
-                        errorMessage = "Unknown Error"
-                    }
-                }
-            } else {
-                errorMessage = "Everything wrong"
-            }
-            
-            DispatchQueue.main.async {
-                completionHandler(matchDetail, errorMessage)
-            }
-        }
+    // generic get request call used by all api calls
+    private func get<T: Decodable>(_ urlString: String, completionHandler: @escaping (T?, NetworkingError?) -> Void) {
         
-        dataTask.resume()
-        
-    }
-    
-    func getTeamById(id: String, completionHandler: @escaping (TeamModel?, String?) -> Void) {
-        
-        // TODO: make global
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .iso8601
-        
-        guard let url = URL(string: teamUrl + id) else {
+        guard let url = URL(string: urlString) else {
+            DispatchQueue.main.async { completionHandler(nil, .invalidApiUrl) }
             return
         }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         
-        // TODO: implement error handling with alerts, as in exercises and return via completionHandler
         let dataTask = session.dataTask(with: request) { data, response, error in
             
-            var team: TeamModel?
-            var errorMessage: String?
+            var result: T?
+            var networkError: NetworkingError?
             
             if let error {
-                errorMessage = error.localizedDescription
-            } else if let data, let http = response as? HTTPURLResponse{
+                networkError = .noNetworkConnection(error.localizedDescription)
+            } else if let data, let http = response as? HTTPURLResponse {
                 if (200...299).contains(http.statusCode) {
                     do {
-                        team = try self.decoder.decode(TeamModel.self, from: data)
+                        result = try self.decoder.decode(T.self, from: data)
                     } catch {
-                        errorMessage = "Decode Error"
+                        networkError = .serializationError
                     }
                 } else {
-                    do {
-                        errorMessage = "Error"
-                    } catch {
-                        errorMessage = "Unknown Error"
-                    }
+                    networkError = .httpError(statusCode: http.statusCode, message: error?.localizedDescription)
                 }
             } else {
-                errorMessage = "Everything wrong"
+                networkError = .unexpectedError("No data or response")
             }
             
             DispatchQueue.main.async {
-                completionHandler(team, errorMessage)
+                completionHandler(result, networkError)
             }
         }
-        
         dataTask.resume()
-        
+    }
+
+    func getMatches(completionHandler: @escaping (MatchesResponse?, NetworkingError?) -> Void) {
+        get(matchesUrl, completionHandler: completionHandler)
+    }
+
+    func getMatchById(id: String, completionHandler: @escaping (MatchDetailModel?, NetworkingError?) -> Void) {
+        print("here1")
+        get(matchesDetailUrl + id, completionHandler: completionHandler)
+    }
+
+    func getTeamById(id: String, completionHandler: @escaping (TeamModel?, NetworkingError?) -> Void) {
+        get(teamUrl + id, completionHandler: completionHandler)
+    }
+
+    func getStandings(league: Standings, completionHandler: @escaping (StandingsModel?, NetworkingError?) -> Void) {
+        get(tableUrl + league.rawValue, completionHandler: completionHandler)
     }
 }

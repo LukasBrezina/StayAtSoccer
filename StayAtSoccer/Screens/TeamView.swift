@@ -12,6 +12,12 @@ struct TeamView: View {
     @State
     private var team: TeamModel?
     
+    @State
+    private var alert: AlertInfo?
+    
+    @State
+    private var isLoading = false
+    
     var body: some View {
          Group {
              if let team {
@@ -32,11 +38,7 @@ struct TeamView: View {
                      
                      Section("Matches") {
                          ForEach(team.matches, id: \.url) { match in
-                             NavigationLink {
-                                 MatchDetailView(id: match.id)
-                             } label: {
-                                 MatchRow(match: match)
-                             }
+                                MatchRow(match: match)
                          }
                      }
                  }
@@ -55,13 +57,16 @@ struct TeamView: View {
                  .padding(.vertical, 8)
                  .background(.bar)
          }
+         .infoAlert($alert)
          
      }
      
      func loadTeam() {
+         isLoading = true
          APIClient.shared.getTeamById(id: id) { data, error in
+             isLoading = false
              if let error {
-                 print(error)
+                 alert = AlertInfo(message: error.message)
              } else if let data {
                  self.team = data
              }

@@ -11,6 +11,12 @@ struct MatchesView: View {
     @State
     private var matches: [MatchesModel]?
     
+    @State
+    private var alert: AlertInfo?
+    
+    @State
+    private var isLoading = false
+    
     // group matches by competition/league
     private var groups: [(league: String, matches: [MatchesModel])] {
         Dictionary(grouping: matches ?? [], by: \.competition)
@@ -19,15 +25,9 @@ struct MatchesView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            VStack {
-                Text("StayAtSoccer")
-                    .font(.title)
-                    .bold()
-                
-                Spacer()
-                
-                List {
+        VStack {
+            List {
+                if matches != nil {
                     ForEach(groups, id: \.league) { group in
                         Section(group.league) {
                             ForEach(group.matches, id: \.url) { match in
@@ -39,27 +39,32 @@ struct MatchesView: View {
                             }
                         }
                     }
+                } else if isLoading {
+                    ProgressView()
                 }
-                .onAppear { loadMatches() }
             }
-            .safeAreaInset(edge: .bottom) {
-                Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(.bar)
-            }
-            .navigationTitle("StayAtSoccer")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(.hidden, for: .navigationBar)
+            .onAppear { loadMatches() }
         }
+        .safeAreaInset(edge: .bottom) {
+            Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(.bar)
+        }
+        .navigationTitle("StayAtSoccer")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+        .infoAlert($alert)
     }
     
     func loadMatches() {
+        isLoading = true
         APIClient.shared.getMatches { data, error in
+            isLoading = false
             if let error {
-                print(error)
+                alert = AlertInfo(message: error.message)
             } else if let data {
                 self.matches = data.matches
             }
