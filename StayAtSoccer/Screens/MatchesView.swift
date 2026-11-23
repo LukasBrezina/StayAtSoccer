@@ -107,7 +107,7 @@ struct TeamWithIcon: View {
 
     var body: some View {
         VStack {
-            AsyncImage(url: URL(string: logo)) { image in
+            CachedAsyncImage(url: URL(string: logo)) { image in
                 image.resizable().scaledToFit()
             } placeholder: {
                 ProgressView()

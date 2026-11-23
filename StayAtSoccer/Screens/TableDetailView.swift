@@ -31,14 +31,14 @@ struct TableDetailView: View {
                                 Text("\(row.pos)")
                                     .frame(width: 24)
                                     .foregroundStyle(.secondary)
-                                AsyncImage(url: URL(string: row.teamLogo ?? "")) {
+                                CachedAsyncImage(url: URL(string: row.teamLogo ?? "")) {
                                     $0.resizable().scaledToFit()
                                 } placeholder: {
                                     Color.clear
                                 }
                                 .frame(width: 24, height: 24)
                                 .padding(.horizontal, 6)
-                                Text(row.team).lineLimit(1)
+                                Text(row.team).lineLimit(2)
                                 Spacer()
                                 Text("\(row.p)").frame(width: 26)
                                 Text("\(row.w)").frame(width: 26)

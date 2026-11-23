@@ -24,7 +24,7 @@ struct TeamView: View {
                  List {
                      Section {
                          HStack(spacing: 12) {
-                             AsyncImage(url: URL(string: team.team.logo)) { image in
+                             CachedAsyncImage(url: URL(string: team.team.logo)) { image in
                                  image.resizable().scaledToFit()
                              } placeholder: {
                                  ProgressView()
