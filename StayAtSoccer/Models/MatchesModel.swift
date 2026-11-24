@@ -10,7 +10,7 @@ struct MatchesResponse: Codable {
     let sport: String
     let count: Int
     let matches: [MatchesModel]
-    let updated: Date
+    let date: String?
 }
 
 struct MatchesModel: Codable {
@@ -28,7 +28,7 @@ struct MatchesModel: Codable {
     let url: String
 }
 
-// id field for MatchDetailView
+// slug for the match detail API, not unique for matches of the same two teams
 extension MatchesModel {
     var id: String { url.split(separator: "/").suffix(2).first.map(String.init) ?? ""}
 }

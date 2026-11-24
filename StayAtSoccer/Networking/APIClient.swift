@@ -17,34 +17,22 @@ class APIClient {
         return d
     }()
     
-    private let matchesUrl = "https://sportscore.com/api/widget/matches/?sport=football&limit=50"
-    private let matchesDetailUrl = "https://sportscore.com/api/widget/match?slug="
-    private let teamUrl = "https://sportscore.com/api/widget/team/?sport=football&slug="
-    private let tableUrl = "https://sportscore.com/api/widget/standings/?sport=football&slug="
+    // formats date as API needs
+    private let dayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
 
-    enum Standings: String, CaseIterable {
-        case at  = "austrian-bundesliga"
-        case de  = "bundesliga"
-        case cl  = "uefa-champions-league"
-        case el  = "uefa-europa-league"
-        case ecl = "uefa-europa-conference-league"
-        case fr  = "french-ligue-1"
+    private let fixturesUrl = "https://sportscore.com/api/v1/fixtures/?sport=football"
+    static let maxMatchesLimit = 200
+    private let matchesDetailUrl = "https://sportscore.com/api/v1/match/?sport=football&slug="
+    private let teamUrl = "https://sportscore.com/api/v1/team/?sport=football&slug="
+    private let tableUrl = "https://sportscore.com/api/v1/standings/?sport=football&competition="
 
-        var title: String {
-            switch self {
-            case .at:  "Österreich Bundesliga"
-            case .de:  "Bundesliga"
-            case .cl:  "Champions League"
-            case .el:  "Europa League"
-            case .ecl: "Conference League"
-            case .fr:  "Ligue 1"
-            }
-        }
-    }
-    
     private let session = URLSession(configuration: .default)
-    
-    // TODO: slug is not perfect id
 
     // generic get request call used by all api calls
     private func get<T: Decodable>(_ urlString: String, completionHandler: @escaping (T?, NetworkingError?) -> Void) {
@@ -84,17 +72,27 @@ class APIClient {
         dataTask.resume()
     }
 
-    func getMatches(completionHandler: @escaping (MatchesResponse?, NetworkingError?) -> Void) {
-        get(matchesUrl, completionHandler: completionHandler)
+    func getMatches(
+        date: Date,
+        limit: Int = maxMatchesLimit,
+        competition: String? = nil,
+        completionHandler: @escaping (MatchesResponse?, NetworkingError?) -> Void
+    ) {
+        let limit = min(max(limit, 1), Self.maxMatchesLimit)
+        var url = fixturesUrl + "&date=\(dayFormatter.string(from: date))&limit=\(limit)"
+        if let competition {
+            url += "&competition=\(competition)"
+        }
+        get(url, completionHandler: completionHandler)
     }
 
     func getMatchById(id: String, completionHandler: @escaping (MatchDetailModel?, NetworkingError?) -> Void) {
-        print("here1")
         get(matchesDetailUrl + id, completionHandler: completionHandler)
     }
 
+    // limit 30 (max): default is 10, which are mostly upcoming matches and hardly any results
     func getTeamById(id: String, completionHandler: @escaping (TeamModel?, NetworkingError?) -> Void) {
-        get(teamUrl + id, completionHandler: completionHandler)
+        get(teamUrl + id + "&limit=30", completionHandler: completionHandler)
     }
 
     func getStandings(league: Standings, completionHandler: @escaping (StandingsModel?, NetworkingError?) -> Void) {

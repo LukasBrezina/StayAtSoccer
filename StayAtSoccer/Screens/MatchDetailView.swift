@@ -1,5 +1,5 @@
 //
-//  MatchDetail.swift
+//  MatchDetailView.swift
 //  StayAtSoccer
 //
 //  Created by Lukas Brezina on 29.09.26.
@@ -7,74 +7,72 @@
 import SwiftUI
 
 struct MatchDetailView: View {
-    let id: String
+    
+    let match: MatchesModel // tapped match
 
     @State
-    private var detail: MatchDetailModel?
-    
+    private var detail: Match?
+
+    @State
+    private var isLoading = true
+
     @State
     private var alert: AlertInfo?
 
     var body: some View {
-        Group {
-            if let match = detail?.match {
-                ScrollView {
-                    VStack(spacing: 12) {
-                        Text(match.competition)
+        ScrollView {
+            VStack(spacing: 12) {
+                Text(match.competition)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(match.time.formatted(date: .abbreviated, time: .shortened))
+                    .font(.caption)
+
+                HStack {
+                    NavigationLink {
+                        TeamView(id: match.home.id)
+                    } label: {
+                        TeamWithIcon(name: match.home, logo: match.homeLogo)
+                    }
+                    .buttonStyle(.plain)
+
+                    VStack {
+                        Text(scoreText)
+                            .font(.largeTitle.bold())
+                        Text(minuteText)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text(
-                            match.time.formatted(
-                                date: .abbreviated,
-                                time: .shortened
-                            )
-                        )
-                        .font(.caption)
-
-                        HStack {
-                            NavigationLink {
-                                TeamView(id: match.home.id)
-                            } label: {
-                                TeamWithIcon(
-                                    name: match.home,
-                                    logo: match.homeLogo
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            
-                            VStack {
-                                Text(scoreText(match))
-                                    .font(.largeTitle.bold())
-                                Text(minuteText(match))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                if let h = match.homeHtScore, let a = match.awayHtScore {
-                                    Text("HT \(h) - \(a)")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-
-                            NavigationLink {
-                                TeamView(id: match.away.id)
-                            } label: {
-                                TeamWithIcon(name: match.away,logo: match.awayLogo)
-                            }
-                            .buttonStyle(.plain)
-                        }
-
-                        Divider()
-
-                        ForEach(Array(match.incidents.enumerated()),id: \.offset) { _, incident in
-                            IncidentRow(incident: incident)
+                        if let h = detail?.homeHtScore, let a = detail?.awayHtScore {
+                            Text("HT \(h) - \(a)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    .padding()
+                    .frame(maxWidth: .infinity)
+
+                    NavigationLink {
+                        TeamView(id: match.away.id)
+                    } label: {
+                        TeamWithIcon(name: match.away, logo: match.awayLogo)
+                    }
+                    .buttonStyle(.plain)
                 }
-            } else {
-                ProgressView()
+
+                Divider()
+
+                if let detail {
+                    ForEach(Array(detail.incidents.enumerated()), id: \.offset) { _, incident in
+                        IncidentRow(incident: incident)
+                    }
+                } else if isLoading {
+                    ProgressView()
+                } else if match.status != "upcoming" {
+                    Text("Für dieses Spiel gibt es keine Details.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
+            .padding()
         }
         .onAppear {
             if detail == nil {
@@ -89,36 +87,36 @@ struct MatchDetailView: View {
                 .padding(.vertical, 8)
                 .background(.bar)
         }
-        .navigationTitle(title)
+        .navigationTitle("\(match.home) vs \(match.away)")
         .navigationBarTitleDisplayMode(.inline)
         .infoAlert($alert)
     }
-    
+
     func loadDetail() {
-        APIClient.shared.getMatchById(id: id) { data, error in
+        isLoading = true
+        APIClient.shared.getMatchById(id: match.id) { data, error in
+            isLoading = false
             if let error {
                 alert = AlertInfo(message: error.message)
-            } else if let data {
-                self.detail = data
+            } else if let data, data.match.url == match.url {
+                // the API only finds matches by "home-vs-away" slug, which is the same for every
+                // match of these two teams. if it returns another match its details are not shown
+                detail = data.match
             }
         }
     }
-    
-    private func scoreText(_ match: Match) -> String {
-        if match.status == "upcoming" { return "-" }
-        let home = match.homeScore ?? "-"
-        let away = match.awayScore ?? "-"
+
+    private var scoreText: String {
+        let status = detail?.status ?? match.status
+        if status == "upcoming" { return "-" }
+        let home = detail?.homeScore ?? match.homeScore ?? "-"
+        let away = detail?.awayScore ?? match.awayScore ?? "-"
         return "\(home) - \(away)"
     }
 
-    private func minuteText(_ match: Match) -> String {
-        if let minute = match.liveMinute { return "\(minute)'" }
-        return match.statusText
-    }
-
-    private var title: String {
-        guard let match = detail?.match else { return "" }
-        return "\(match.home) vs \(match.away)"
+    private var minuteText: String {
+        if let minute = detail?.liveMinute { return "\(minute)'" }
+        return detail?.statusText ?? match.statusText
     }
 }
 
@@ -163,5 +161,12 @@ struct IncidentRow: View {
 }
 
 extension String {
-    var id: String { lowercased().replacingOccurrences(of: " ", with: "-") }
+    // team slug from the team name, same rules as the API uses
+    var id: String {
+        folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .lowercased()
+            .filter { $0.isLetter || $0.isNumber || $0 == " " || $0 == "-" || $0 == "_" }
+            .split(whereSeparator: { $0 == " " || $0 == "-" })
+            .joined(separator: "-")
+    }
 }
