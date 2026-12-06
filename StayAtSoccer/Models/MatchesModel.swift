@@ -28,7 +28,7 @@ struct MatchesModel: Codable {
     let url: String
 }
 
-// slug for the match detail API, not unique for matches of the same two teams
+// slug for the match detail API, not unique for matches between the same two teams
 extension MatchesModel {
     var id: String { url.split(separator: "/").suffix(2).first.map(String.init) ?? ""}
 }

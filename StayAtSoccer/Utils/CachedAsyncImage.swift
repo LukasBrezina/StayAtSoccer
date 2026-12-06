@@ -23,7 +23,7 @@ final class ImageCache {
     }
 }
 
-// own implementation instead of complete dependency as package resolution keeps failing
+// own implementation instead of a package dependency, because package resolution kept failing
 struct CachedAsyncImage<Content: View, Placeholder: View>: View {
     let url: URL?
     @ViewBuilder let content: (Image) -> Content
@@ -56,7 +56,7 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
             return
         }
 
-        // if not cached, retrieve and store in cache
+        // if not cached, fetch it and store it in the cache
         guard let (data, _) = try? await URLSession.shared.data(from: url),
               let image = UIImage(data: data) else {return }
         ImageCache.shared.set(data, for: url)

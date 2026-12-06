@@ -100,7 +100,7 @@ struct MatchDetailView: View {
                 alert = AlertInfo(message: error.message)
             } else if let data, data.match.url == match.url {
                 // the API only finds matches by "home-vs-away" slug, which is the same for every
-                // match of these two teams. if it returns another match its details are not shown
+                // match between these two teams. If it returns a different match, its details are not shown.
                 detail = data.match
             }
         }

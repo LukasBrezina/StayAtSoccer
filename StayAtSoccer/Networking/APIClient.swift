@@ -17,7 +17,7 @@ class APIClient {
         return d
     }()
     
-    // formats date as API needs
+    // formats the date the way the API expects it
     private let dayFormatter: DateFormatter = {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
@@ -34,7 +34,7 @@ class APIClient {
 
     private let session = URLSession(configuration: .default)
 
-    // generic get request call used by all api calls
+    // generic GET request used by all API calls
     private func get<T: Decodable>(_ urlString: String, completionHandler: @escaping (T?, NetworkingError?) -> Void) {
         
         guard let url = URL(string: urlString) else {

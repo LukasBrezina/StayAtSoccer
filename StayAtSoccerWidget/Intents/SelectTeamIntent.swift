@@ -11,11 +11,14 @@ import WidgetKit
 struct SelectTeamIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Select Team"
 
+    // properties with @Parameter are configurable within the widget
+    // optionsProvider delivers selectable options
+    // saved per widget instance, so multiple widgets can show different teams
     @Parameter(title: "Team", optionsProvider: TeamOptionsProvider())
     var team: String?
 }
 
-// provides fixed list of team names for the selection
+// provides a fixed list of team names to choose from
 struct TeamOptionsProvider: DynamicOptionsProvider {
     func results() async throws -> [String] {
         TeamOption.allCases.map(\.name)

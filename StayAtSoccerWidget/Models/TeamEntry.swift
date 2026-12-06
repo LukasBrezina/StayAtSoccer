@@ -7,6 +7,7 @@
 import Foundation
 import WidgetKit
 
+// TimelineEntry is a snapshot of the data at a specific point in time (therefore the date property is required)
 struct TeamEntry: TimelineEntry {
     let date: Date
     let teamName: String

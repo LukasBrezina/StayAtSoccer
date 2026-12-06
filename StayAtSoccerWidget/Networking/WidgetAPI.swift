@@ -6,7 +6,7 @@
 //
 import Foundation
 
-// Wrapper around APIClient so widget can use async/await
+// wrapper around APIClient so the widget can use async/await
 enum WidgetAPI {
 
     static func team(slug: String) async -> TeamModel? {

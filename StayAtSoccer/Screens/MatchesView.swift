@@ -65,7 +65,7 @@ struct MatchesView: View {
                 }
             }
             .onAppear { loadMatches() }
-            // any filter changes trigger reload
+            // any filter change triggers a reload
             .onChange(of: date) { loadMatches() }
             .onChange(of: league) { loadMatches() }
         }
@@ -88,7 +88,7 @@ struct MatchesView: View {
         let requestedDate = date
         let requestedLeague = league
         APIClient.shared.getMatches(date: date, competition: league?.rawValue) { data, error in
-            // ignore late responses of a day/league that is not shown anymore
+            // ignore late responses for a day/league that is not shown anymore
             guard requestedDate == date, requestedLeague == league else { return }
             isLoading = false
             if let error {
