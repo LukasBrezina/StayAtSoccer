@@ -26,8 +26,8 @@ class APIClient {
         return f
     }()
 
-    private let fixturesUrl = "https://sportscore.com/api/v1/fixtures/?sport=football"
-    static let maxMatchesLimit = 200
+    // limit 200 (max): otherwise only the first matches of busy days are returned
+    private let fixturesUrl = "https://sportscore.com/api/v1/fixtures/?sport=football&limit=200"
     private let matchesDetailUrl = "https://sportscore.com/api/v1/match/?sport=football&slug="
     private let teamUrl = "https://sportscore.com/api/v1/team/?sport=football&slug="
     private let tableUrl = "https://sportscore.com/api/v1/standings/?sport=football&competition="
@@ -59,7 +59,8 @@ class APIClient {
                         networkError = .serializationError
                     }
                 } else {
-                    networkError = .httpError(statusCode: http.statusCode, message: error?.localizedDescription)
+                    networkError = .httpError(statusCode: http.statusCode,
+                                              message:HTTPURLResponse.localizedString(forStatusCode: http.statusCode))
                 }
             } else {
                 networkError = .unexpectedError("No data or response")
@@ -74,12 +75,10 @@ class APIClient {
 
     func getMatches(
         date: Date,
-        limit: Int = maxMatchesLimit,
         competition: String? = nil,
         completionHandler: @escaping (MatchesResponse?, NetworkingError?) -> Void
     ) {
-        let limit = min(max(limit, 1), Self.maxMatchesLimit)
-        var url = fixturesUrl + "&date=\(dayFormatter.string(from: date))&limit=\(limit)"
+        var url = fixturesUrl + "&date=\(dayFormatter.string(from: date))"
         if let competition {
             url += "&competition=\(competition)"
         }

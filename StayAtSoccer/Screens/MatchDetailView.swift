@@ -66,7 +66,7 @@ struct MatchDetailView: View {
                     }
                 } else if isLoading {
                     ProgressView()
-                } else if match.status != "upcoming" {
+                } else if !match.isUpcoming {
                     Text("Für dieses Spiel gibt es keine Details.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -79,14 +79,7 @@ struct MatchDetailView: View {
                 loadDetail()
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(.bar)
-        }
+        .attributionFooter()
         .navigationTitle("\(match.home) vs \(match.away)")
         .navigationBarTitleDisplayMode(.inline)
         .infoAlert($alert)
@@ -107,8 +100,7 @@ struct MatchDetailView: View {
     }
 
     private var scoreText: String {
-        let status = detail?.status ?? match.status
-        if status == "upcoming" { return "-" }
+        if detail?.isUpcoming ?? match.isUpcoming { return "-" }
         let home = detail?.homeScore ?? match.homeScore ?? "-"
         let away = detail?.awayScore ?? match.awayScore ?? "-"
         return "\(home) - \(away)"

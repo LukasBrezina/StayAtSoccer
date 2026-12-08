@@ -15,10 +15,10 @@ struct TeamWidgetView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.teamName).font(.caption).foregroundStyle(.secondary)
                 Text(match.home).bold().lineLimit(1)
-                Text(match.status == "live" ? "\(match.homeScore ?? "0") : \(match.awayScore ?? "0")" : "vs")
+                Text(match.isLive ? "\(match.homeScore ?? "0") : \(match.awayScore ?? "0")" : "vs")
                     .font(.caption)
                 Text(match.away).bold().lineLimit(1)
-                Text(match.status == "live" ? "LIVE · \(match.statusText)" : match.time.formatted(.dateTime.weekday().hour().minute()))
+                Text(match.isLive ? "LIVE · \(match.statusText)" : match.time.formatted(.dateTime.weekday().hour().minute()))
                     .font(.caption2)
             }
         } else {

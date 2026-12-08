@@ -15,7 +15,7 @@ extension APIClient {
         case esp = "spanish-la-liga"
         case ita = "italian-serie-a"
         case fr  = "french-ligue-1"
-        case por = "portuguese-primera-liga"
+        case por = "portuguese-primeria-liga"
         case ned = "netherlands-eredivisie"
         case cl  = "uefa-champions-league"
         case el  = "uefa-europa-league"

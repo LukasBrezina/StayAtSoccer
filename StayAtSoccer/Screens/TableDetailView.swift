@@ -13,30 +13,23 @@ struct TableDetailView: View {
     private var standings: StandingsModel?
     
     @State
-    private var errorMessage: String?
-    
-    @State
     private var alert: AlertInfo?
-    
+
     @State
-    private var isLoading = false
+    private var isLoading = true
 
     var body: some View {
         List {
             if let standings {
-                ForEach(standings.tables) { table in
+                ForEach(Array(standings.tables.enumerated()), id: \.offset) { _, table in
                     Section {
                         ForEach(table.rows) { row in
                             HStack(spacing: 0) {
                                 Text("\(row.pos)")
                                     .frame(width: 24)
                                     .foregroundStyle(.secondary)
-                                CachedAsyncImage(url: URL(string: row.teamLogo ?? "")) {
-                                    $0.resizable().scaledToFit()
-                                } placeholder: {
-                                    Color.clear
-                                }
-                                .frame(width: 24, height: 24)
+                                TeamLogo(logo: row.teamLogo)
+                                    .frame(width: 24, height: 24)
                                 .padding(.horizontal, 6)
                                 Text(row.team).lineLimit(2)
                                 Spacer()
@@ -65,20 +58,17 @@ struct TableDetailView: View {
                         }
                     }
                 }
-            } else {
+            } else if isLoading {
                 ProgressView()
             }
         }
         .navigationTitle(league.title)
-        .onAppear { loadStandings() }
-        .safeAreaInset(edge: .bottom) {
-            Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(.bar)
+        .onAppear {
+            if standings == nil {
+                loadStandings()
+            }
         }
+        .attributionFooter()
         .infoAlert($alert)
     }
     
@@ -91,7 +81,6 @@ struct TableDetailView: View {
             } else {
                 standings = result
             }
-            
         }
     }
 }

@@ -29,6 +29,8 @@ struct Match: Codable {
     let incidents: [Incident]
     let homeHtScore: Int?
     let awayHtScore: Int?
+
+    var isUpcoming: Bool { status == "upcoming" }
 }
 
 struct Incident: Codable {

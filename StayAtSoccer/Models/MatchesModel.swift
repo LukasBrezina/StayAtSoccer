@@ -26,6 +26,15 @@ struct MatchesModel: Codable {
     let competition: String
     let competitionLogo: String
     let url: String
+
+    var isLive: Bool { status == "live" }
+    var isUpcoming: Bool { status == "upcoming" }
+    
+    static func upcoming(_ matches: [MatchesModel]) -> [MatchesModel] {
+        matches
+            .filter { $0.isLive || ($0.isUpcoming && $0.time >= .now) }
+            .sorted { $0.time < $1.time }
+    }
 }
 
 // slug for the match detail API, not unique for matches between the same two teams

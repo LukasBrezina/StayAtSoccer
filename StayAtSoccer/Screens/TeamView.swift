@@ -13,15 +13,14 @@ struct TeamView: View {
     private var team: TeamModel?
 
     @State
+    private var isLoading = true
+
+    @State
     private var alert: AlertInfo?
 
     // next 10 matches (live or not started yet)
     private var nextMatches: [MatchesModel] {
-        (team?.matches ?? [])
-            .filter { $0.status == "live" || ($0.status == "upcoming" && $0.time >= .now) }
-            .sorted { $0.time < $1.time }
-            .prefix(10)
-            .map { $0 }
+        Array(MatchesModel.upcoming(team?.matches ?? []).prefix(10))
     }
 
     var body: some View {
@@ -48,7 +47,7 @@ struct TeamView: View {
                         }
                     }
                 }
-            } else {
+            } else if isLoading {
                 ProgressView()
             }
         }
@@ -59,19 +58,14 @@ struct TeamView: View {
                 loadTeam()
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(.bar)
-        }
+        .attributionFooter()
         .infoAlert($alert)
     }
 
     func loadTeam() {
+        isLoading = true
         APIClient.shared.getTeamById(id: id) { data, error in
+            isLoading = false
             if let error {
                 alert = AlertInfo(message: error.message)
             } else if let data {

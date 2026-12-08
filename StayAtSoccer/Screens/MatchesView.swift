@@ -65,21 +65,17 @@ struct MatchesView: View {
                 }
             }
             .onAppear { loadMatches() }
-            // any filter change triggers a reload
-            .onChange(of: date) { loadMatches() }
-            .onChange(of: league) { loadMatches() }
+            // any filter change clears the old list and triggers a reload
+            .onChange(of: date) {
+                matches = nil
+                loadMatches()
+            }
+            .onChange(of: league) {
+                matches = nil
+                loadMatches()
+            }
         }
-        .safeAreaInset(edge: .bottom) {
-            Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(.bar)
-        }
-        .navigationTitle("StayAtSoccer")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .navigationBar)
+        .attributionFooter()
         .infoAlert($alert)
     }
 
@@ -110,7 +106,7 @@ struct MatchRow: View {
             TeamWithIcon(name: match.home, logo: match.homeLogo)
 
             VStack {
-                if match.status == "upcoming" {
+                if match.isUpcoming {
                     Text(match.time.formatted(date: .omitted, time: .shortened))
                         .font(.title3.bold())
                 } else {

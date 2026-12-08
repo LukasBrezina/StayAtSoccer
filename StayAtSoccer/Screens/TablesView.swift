@@ -15,13 +15,6 @@ struct TablesView: View {
                 Text("\(league.flag)  \(league.title)")
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            Link("Data by SportScore", destination: URL(string: "https://sportscore.com/")!)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(.bar)
-        }
+        .attributionFooter()
     }
 }

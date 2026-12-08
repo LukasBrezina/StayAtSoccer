@@ -9,7 +9,8 @@ import SwiftUI
 
 struct ContentView: View {
     
-    @State private var tab = 0
+    @State
+    private var tab = 0
 
     var body: some View {
         NavigationStack {
@@ -30,9 +31,10 @@ struct ContentView: View {
                     MatchesView().tag(0)
                     TablesView().tag(1)
                 }
-                
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }
+            .navigationTitle("StayAtSoccer")
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }

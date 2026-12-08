@@ -11,15 +11,16 @@ final class ImageCache {
     
     static let shared = ImageCache()
     
-    // in-memory key-value store for url and data (image)
-    private var storage: [URL: Data] = [:]
+    // in-memory store for already decoded images
+    // NSCache frees entries automatically when the system runs low on memory
+    private let storage = NSCache<NSURL, UIImage>()
 
-    func data(for url: URL) -> Data? {
-        storage[url]
+    func image(for url: URL) -> UIImage? {
+        storage.object(forKey: url as NSURL)
     }
 
-    func set(_ data: Data, for url: URL) {
-        storage[url] = data
+    func set(_ image: UIImage, for url: URL) {
+        storage.setObject(image, forKey: url as NSURL)
     }
 }
 
@@ -51,15 +52,15 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
         }
 
         // set image from cache if present
-        if let data = ImageCache.shared.data(for: url) {
-            uiImage = UIImage(data: data)
+        if let cached = ImageCache.shared.image(for: url) {
+            uiImage = cached
             return
         }
 
         // if not cached, fetch it and store it in the cache
         guard let (data, _) = try? await URLSession.shared.data(from: url),
-              let image = UIImage(data: data) else {return }
-        ImageCache.shared.set(data, for: url)
+              let image = UIImage(data: data) else { return }
+        ImageCache.shared.set(image, for: url)
         uiImage = image
     }
 }

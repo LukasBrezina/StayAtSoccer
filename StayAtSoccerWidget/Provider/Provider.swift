@@ -31,9 +31,7 @@ struct Provider: AppIntentTimelineProvider {
     private func loadEntry(for configuration: SelectTeamIntent) async -> TeamEntry {
         let team = await WidgetAPI.team(slug: TeamOption.from(name: configuration.team).rawValue)
 
-        let nextMatch = team?.matches
-            .filter { $0.status == "live" || $0.time >= .now }
-            .min { $0.time < $1.time }
+        let nextMatch = MatchesModel.upcoming(team?.matches ?? []).first
 
         return TeamEntry(date: .now,
                          teamName: team?.team.name ?? "Mein Team",

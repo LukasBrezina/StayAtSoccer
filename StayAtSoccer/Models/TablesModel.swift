@@ -12,10 +12,9 @@ struct StandingsModel: Decodable {
     let tables: [TablesModel]
 }
 
-struct TablesModel: Decodable, Identifiable {
+struct TablesModel: Decodable {
     let group: String
     let rows: [TableRow]
-    var id: String { group }
 }
 
 struct TableRow: Decodable, Identifiable {
