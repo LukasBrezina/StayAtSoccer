@@ -9,6 +9,7 @@ import SwiftUI
 struct LeagueChips: View {
     
     // nil = all leagues
+    // @Binding to MatchesView: tapping a chip changes the league there
     @Binding
     var selection: APIClient.Standings?
 

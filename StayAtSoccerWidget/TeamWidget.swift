@@ -20,7 +20,7 @@ struct TeamWidget: Widget {
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Team")
-        .description("Next Game")
+        .description("Nächstes Spiel")
         .supportedFamilies([.systemSmall])
     }
 }

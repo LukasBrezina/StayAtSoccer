@@ -10,9 +10,12 @@ class APIClient {
     
     static let shared = APIClient()
     
+    // shared decoder for all API responses
     private let decoder: JSONDecoder = {
         let d = JSONDecoder()
+        // "home_logo" -> homeLogo, "status_text" -> statusText (API returns Snake Case, Swift requires Camel Case)
         d.keyDecodingStrategy = .convertFromSnakeCase
+        // API sends ISO 8601 strings, this turns them into real Date values
         d.dateDecodingStrategy = .iso8601
         return d
     }()
@@ -35,6 +38,9 @@ class APIClient {
     private let session = URLSession(configuration: .default)
 
     // generic GET request used by all API calls
+    // @escaping -> the closure "outlives" this function. get() returns right after
+    // dataTask.resume(), the completionHandler is only called later when the response
+    // arrives, so Swift has to keep it in memory
     private func get<T: Decodable>(_ urlString: String, completionHandler: @escaping (T?, NetworkingError?) -> Void) {
         
         guard let url = URL(string: urlString) else {
@@ -89,7 +95,6 @@ class APIClient {
         get(matchesDetailUrl + id, completionHandler: completionHandler)
     }
 
-    // limit 30 (max): default is 10, which are mostly upcoming matches and hardly any results
     func getTeamById(id: String, completionHandler: @escaping (TeamModel?, NetworkingError?) -> Void) {
         get(teamUrl + id + "&limit=30", completionHandler: completionHandler)
     }

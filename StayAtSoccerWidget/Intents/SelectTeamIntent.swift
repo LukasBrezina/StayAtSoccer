@@ -9,7 +9,7 @@ import WidgetKit
 
 // defines what can be configured on the widget (team list)
 struct SelectTeamIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Select Team"
+    static var title: LocalizedStringResource = "Team auswählen"
 
     // properties with @Parameter are configurable within the widget
     // optionsProvider delivers selectable options

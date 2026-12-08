@@ -29,6 +29,7 @@ struct TeamView: View {
                 List {
                     Section {
                         HStack(spacing: 12) {
+                            // other layout needed than TeamWithIcon component
                             TeamLogo(logo: team.team.logo)
                                 .frame(width: 50, height: 50)
 

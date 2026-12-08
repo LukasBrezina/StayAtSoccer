@@ -7,7 +7,10 @@
 import SwiftUI
 
 struct MatchesView: View {
-    
+
+    // @State = state owned by this view, SwiftUI stores it outside the struct
+    // (survives when the view is recreated) and redraws body on every change
+    // private, because only this view should change it, other views get a $Binding
     @State
     private var matches: [MatchesModel]?
     
@@ -33,6 +36,8 @@ struct MatchesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // $ passes a Binding to the @State: DayPager / LeagueChips can change
+            // date / league directly, which triggers onChange below and reloads the matches
             DayPager(date: $date)
                 .padding(.horizontal, 8)
 
@@ -45,8 +50,7 @@ struct MatchesView: View {
                         ContentUnavailableView(
                             "Keine Spiele",
                             systemImage: "sportscourt",
-                            description: Text(league.map { "\($0.title) spielt an diesem Tag nicht." }
-                                              ?? "An diesem Tag finden keine Spiele statt.")
+                            description: Text(league.map { "\($0.title) spielt an diesem Tag nicht." } ?? "An diesem Tag finden keine Spiele statt.")
                         )
                     }
                     ForEach(groups, id: \.league) { group in
@@ -95,49 +99,4 @@ struct MatchesView: View {
         }
     }
 
-}
-
-struct MatchRow: View {
-    let match: MatchesModel
-
-    var body: some View {
-        
-        HStack {
-            TeamWithIcon(name: match.home, logo: match.homeLogo)
-
-            VStack {
-                if match.isUpcoming {
-                    Text(match.time.formatted(date: .omitted, time: .shortened))
-                        .font(.title3.bold())
-                } else {
-                    Text("\(match.homeScore ?? "-") - \(match.awayScore ?? "-")")
-                        .font(.title3.bold())
-                }
-                Text(match.statusText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-
-            TeamWithIcon(name: match.away, logo: match.awayLogo)
-        }
-    
-    }
-}
-
-struct TeamWithIcon: View {
-    let name: String
-    let logo: String
-
-    var body: some View {
-        VStack {
-            TeamLogo(logo: logo)
-                .frame(width: 40, height: 40)
-
-            Text(name)
-                .font(.caption)
-                .multilineTextAlignment(.center)
-        }
-        .frame(width: 90)
-    }
 }

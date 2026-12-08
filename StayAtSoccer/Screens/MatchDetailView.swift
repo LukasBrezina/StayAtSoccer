@@ -112,7 +112,7 @@ struct MatchDetailView: View {
     }
 }
 
-struct IncidentRow: View {
+private struct IncidentRow: View {
     let incident: Incident
     
     private var icon: String {

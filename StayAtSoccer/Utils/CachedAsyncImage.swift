@@ -25,22 +25,30 @@ final class ImageCache {
 }
 
 // own implementation instead of a package dependency, because package resolution kept failing
+// Content / Placeholder are generics: Swift needs the exact view type the closures return
 struct CachedAsyncImage<Content: View, Placeholder: View>: View {
     let url: URL?
+    // content gets the loaded Image and returns a view built from it
+    // placeholder takes nothing and returns the view shown while loading
+    // @ViewBuilder lets the closures be written like a body (if/else, several views, no return)
     @ViewBuilder let content: (Image) -> Content
     @ViewBuilder let placeholder: () -> Placeholder
 
+    // nil = not loaded yet -> placeholder is shown
     @State
     private var uiImage: UIImage?
 
     var body: some View {
         Group {
             if let uiImage {
+                // call the caller's closure with the loaded image
                 content(Image(uiImage: uiImage))
             } else {
                 placeholder()
             }
         }
+        // starts load() when the view appears, cancels it when it disappears
+        // and restarts it when the url changes
         .task(id: url) {
             await load()
         }

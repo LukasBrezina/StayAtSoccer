@@ -7,6 +7,10 @@
 import SwiftUI
 
 struct DayPager: View {
+    
+    // @Binding = reference to a @State owned by MatchesView
+    // writing date here changes the @State in MatchesView (single source of truth),
+    // a plain let would only be a copy, an own @State would be a separate value
     @Binding
     var date: Date
 

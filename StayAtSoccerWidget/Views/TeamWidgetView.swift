@@ -24,7 +24,7 @@ struct TeamWidgetView: View {
         } else {
             VStack(spacing: 4) {
                 Text(entry.teamName).font(.caption).bold()
-                Text("No matches available.").font(.caption)
+                Text("Keine Spiele verfügbar.").font(.caption)
             }
             .multilineTextAlignment(.center)
         }
